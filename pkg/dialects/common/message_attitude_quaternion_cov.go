@@ -2,17 +2,17 @@
 //nolint:revive,misspell,govet,lll
 package common
 
-// The attitude in the aeronautical frame (right-handed, Z-down, X-front, Y-right), expressed as quaternion. Quaternion order is w, x, y, z and a zero rotation would be expressed as (1 0 0 0).
+// The attitude of the vehicle body frame (right-handed, X-front, Y-right, Z-down), expressed as a Hamilton quaternion q (w, x, y, z order) that rotates vectors from the body frame to the NED (north-east-down) earth frame: v_NED = q * v_body * q^-1. A zero rotation (body axes aligned with NED) is expressed as (1 0 0 0).
 type MessageAttitudeQuaternionCov struct {
 	// Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number.
 	TimeUsec uint64
 	// Quaternion components, w, x, y, z (1 0 0 0 is the null-rotation)
 	Q [4]float32
-	// Roll angular speed
+	// Roll angular speed (about the body frame X axis)
 	Rollspeed float32
-	// Pitch angular speed
+	// Pitch angular speed (about the body frame Y axis)
 	Pitchspeed float32
-	// Yaw angular speed
+	// Yaw angular speed (about the body frame Z axis)
 	Yawspeed float32
 	// Row-major representation of a 3x3 attitude covariance matrix (states: roll, pitch, yaw; first three entries are the first ROW, next three entries are the second row, etc.). If unknown, assign NaN value to first element in the array.
 	Covariance [9]float32

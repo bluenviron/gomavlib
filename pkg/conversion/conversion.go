@@ -411,23 +411,23 @@ func processDefinition(
 	var outDefs []*outDefinition
 
 	// includes
-	for _, subDefAddr := range def.Includes {
-		include := subDefAddr
+	for _, include := range def.Includes {
+		var subDefAddr string
 
 		// resolve remote URLs or local paths relative to the current definition
 		if isRemote {
-			subDefAddr = addrPath + subDefAddr
+			subDefAddr = addrPath + include
 		} else {
-			if filepath.IsAbs(subDefAddr) {
-				subDefAddr, err = filepath.Rel(root.Name(), subDefAddr)
+			if filepath.IsAbs(include) {
+				subDefAddr, err = filepath.Rel(root.Name(), include)
 				if err != nil {
 					return nil, fmt.Errorf("invalid include %q: %w", include, err)
 				}
 			} else {
-				if filepath.VolumeName(subDefAddr) != "" || strings.HasPrefix(subDefAddr, string(filepath.Separator)) {
-					return nil, fmt.Errorf("invalid include %q: outside dialect root", subDefAddr)
+				if filepath.VolumeName(include) != "" || strings.HasPrefix(include, string(filepath.Separator)) {
+					return nil, fmt.Errorf("invalid include %q: outside dialect root", include)
 				}
-				subDefAddr = filepath.Join(addrPath, subDefAddr)
+				subDefAddr = filepath.Join(addrPath, include)
 			}
 
 			if !filepath.IsLocal(subDefAddr) {

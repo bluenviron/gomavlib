@@ -23,7 +23,7 @@ jobs:
         with:
           go-version: ${{ matrix.go }}
 
-      - run: make test-nodocker
+      - run: make test
 
       - if: matrix.go == '1.27'
         uses: codecov/codecov-action@v7

@@ -2,13 +2,15 @@
 //nolint:revive,misspell,govet,lll
 package development
 
-// Status of estimator sensor fusion sources. Each array is indexed by ESTIMATOR_SENSOR_FUSION_SOURCE - 1. Each element is a per-instance bitmask (bit 0 = instance 0, etc.). For single-instance sources only bit 0 is used. For multi-instance sources like AGP, multiple bits may be set.
+// Status of estimator sensor fusion sources. Each array is indexed by ESTIMATOR_SENSOR_FUSION_SOURCE. Each element of intended and active is a per-instance bitmask (bit 0 = instance 0, etc.). For single-instance sources only bit 0 is used. For multi-instance sources like AGP, multiple bits may be set.
 type MessageEstimatorSensorFusionStatus struct {
+	// Estimator instance that is reporting its fusion status.
+	EstimatorInstance uint8
 	// Per-source instance bitmask of sensors the estimator intends to fuse (reflects CTRL params with runtime overrides via MAV_CMD_ESTIMATOR_SENSOR_ENABLE).
 	Intended [9]uint8
 	// Per-source instance bitmask of sensors the estimator is actively fusing.
 	Active [9]uint8
-	// Per-source normalized innovation test ratio. NaN if not available.
+	// Lowest per-source normalized innovation test ratio among the active instances. NaN if not available.
 	TestRatio [9]float32
 }
 

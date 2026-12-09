@@ -452,8 +452,9 @@ const (
 	// The requirement can also be satisfied by automatic setting of the emergency status by flight stack, and that approach is preferred.
 	// See https://mavlink.io/en/services/opendroneid.html for more information.
 	MAV_CMD_ODID_SET_EMERGENCY MAV_CMD = 12900
-	// Enable or disable a specific estimator sensor fusion source at runtime.
+	// Enable or disable a specific estimator sensor fusion sources at runtime.
 	// This allows a GCS or companion computer to dynamically control which sensors the estimator fuses without changing parameters.
+	// Multiple commands can be stacked together and the final changes applied atomically through the usage of ESTIMATOR_SENSOR_FUSION_ACTION.
 	MAV_CMD_ESTIMATOR_SENSOR_ENABLE MAV_CMD = 43006
 	// Set an external estimate of vehicle attitude.
 	// This might be used to provide an initial attitude (especially heading) estimate to the estimator (EKF). Angles are defined in a 3-2-1 (yaw-pitch-roll) intrinsic Tait-Bryan sequence.

@@ -2,13 +2,13 @@
 //nolint:revive,misspell,govet,lll
 package common
 
-// The pressure readings for the typical setup of one absolute and differential pressure sensor. The units are as specified in each field.
+// Pressure readings for a setup consisting of one absolute and one differential pressure sensor. Pressure values are 0 if not supplied.
 type MessageScaledPressure struct {
 	// Timestamp (time since system boot).
 	TimeBootMs uint32
 	// Absolute pressure
 	PressAbs float32
-	// Differential pressure 1
+	// Differential pressure
 	PressDiff float32
 	// Absolute pressure temperature
 	Temperature int16

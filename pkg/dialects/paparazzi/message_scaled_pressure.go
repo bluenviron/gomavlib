@@ -6,5 +6,5 @@ import (
 	"github.com/bluenviron/gomavlib/v4/pkg/dialects/common"
 )
 
-// The pressure readings for the typical setup of one absolute and differential pressure sensor. The units are as specified in each field.
+// Pressure readings for a setup consisting of one absolute and one differential pressure sensor. Pressure values are 0 if not supplied.
 type MessageScaledPressure = common.MessageScaledPressure

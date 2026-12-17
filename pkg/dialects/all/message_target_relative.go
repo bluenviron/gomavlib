@@ -6,5 +6,10 @@ import (
 	"github.com/bluenviron/gomavlib/v4/pkg/dialects/development"
 )
 
-// The location of a target measured by MAV's onboard sensors.
+// Position, velocity and orientation of a target, as measured by the vehicle's onboard sensors.
+// Sent by the onboard sensor or vision pipeline (e.g. a companion computer) to the autopilot, one message per observation.
+// Complements LANDING_TARGET, adding the relative velocity, the uncertainties and the sensor orientation (q_sensor) for fusion in the autopilot's target estimator.
+// Sensors that report only angles to the target should use LANDING_TARGET.
+// The fields x, y, z, vel, q_target, position_std and vel_std are expressed in the observation frame: the sensor frame if q_sensor is set, otherwise the frame given by frame.
+// The sender must correct for the sensor's mounting position (lever arm) on the vehicle: the receiver applies no translation, only the rotation from q_sensor or frame.
 type MessageTargetRelative = development.MessageTargetRelative

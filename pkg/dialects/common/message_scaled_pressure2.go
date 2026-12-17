@@ -2,7 +2,7 @@
 //nolint:revive,misspell,govet,lll
 package common
 
-// Barometer readings for 2nd barometer
+// Pressure readings for a second setup, consisting of one absolute and one differential pressure sensor. Pressure values are 0 if not supplied.
 type MessageScaledPressure2 struct {
 	// Timestamp (time since system boot).
 	TimeBootMs uint32

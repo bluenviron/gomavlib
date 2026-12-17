@@ -18,6 +18,7 @@ var dial = &dialect.Dialect{
 		// minimal
 		&MessageHeartbeat{},
 		// standard
+		&MessageAttitudeQuaternion{},
 		&MessageGlobalPositionInt{},
 		&MessageAutopilotVersion{},
 		// common
@@ -40,7 +41,6 @@ var dial = &dialect.Dialect{
 		&MessageRawPressure{},
 		&MessageScaledPressure{},
 		&MessageAttitude{},
-		&MessageAttitudeQuaternion{},
 		&MessageLocalPositionNed{},
 		&MessageRcChannelsScaled{},
 		&MessageRcChannelsRaw{},

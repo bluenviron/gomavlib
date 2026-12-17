@@ -10,22 +10,22 @@ import (
 	dialectpkg "github.com/bluenviron/gomavlib/v4/pkg/dialects/development"
 )
 
-func TestEnum_TARGET_OBS_FRAME(t *testing.T) {
+func TestEnum_MAV_FENCE_ACTION(t *testing.T) {
 	t.Run("zero", func(t *testing.T) {
-		var e dialectpkg.TARGET_OBS_FRAME
+		var e dialectpkg.MAV_FENCE_ACTION
 		e.UnmarshalText([]byte{})
 		e.MarshalText()
 		e.String()
 	})
 
 	t.Run("first entry", func(t *testing.T) {
-		enc, err := dialectpkg.TARGET_OBS_FRAME_LOCAL_NED.MarshalText()
+		enc, err := dialectpkg.MAV_FENCE_ACTION_DEFAULT.MarshalText()
 		require.NoError(t, err)
 
-		var dec dialectpkg.TARGET_OBS_FRAME
+		var dec dialectpkg.MAV_FENCE_ACTION
 		err = dec.UnmarshalText(enc)
 		require.NoError(t, err)
 
-		require.Equal(t, dialectpkg.TARGET_OBS_FRAME_LOCAL_NED, dec)
+		require.Equal(t, dialectpkg.MAV_FENCE_ACTION_DEFAULT, dec)
 	})
 }

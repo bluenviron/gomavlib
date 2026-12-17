@@ -217,7 +217,17 @@ const (
 	// If the specified mode is not supported, the vehicle should ACK with MAV_RESULT_FAILED.
 	// See https://mavlink.io/en/services/standard_modes.html
 	MAV_CMD_DO_SET_STANDARD_MODE MAV_CMD = 262
-	// start running a mission
+	// Start running a mission plan.
+	// The autopilot should switch to its mission mode and run the mission.
+	// By default the mission resumes from the current mission item (as reported in MISSION_CURRENT).
+	// An autopilot may instead restart from the first item if the mission has already completed, or if it is configured to always restart.
+	// Jump counters (MAV_CMD_DO_JUMP) are reset when the mission restarts from the first item, but not when it resumes.
+	// This command must not arm the vehicle (arming is to be done using MAV_CMD_COMPONENT_ARM_DISARM).
+	// If the vehicle is disarmed, the autopilot may switch to mission mode so that the mission runs once it is armed, or it may NACK with MAV_RESULT_TEMPORARILY_REJECTED.
+	// If the mission is already running, the command should be ACKed and have no effect (use MAV_CMD_DO_SET_MISSION_CURRENT to change the current item).
+	// The command must be NACKed with an appropriate result if it cannot be executed as specified, and no changes (such as switching mode or setting the current mission item) may be made.
+	// It should be NACKed with MAV_RESULT_FAILED if no mission is present, or MAV_RESULT_DENIED if a param has a non-zero value that the autopilot does not support or that is not valid for the current mission.
+	// The default value of both params is 0 (do the default behaviour). Support for any other value is optional.
 	MAV_CMD_MISSION_START MAV_CMD = 300
 	// Actuator testing command. This is similar to MAV_CMD_DO_MOTOR_TEST but operates on the level of output functions, i.e. it is possible to test Motor1 independent from which output it is configured on. Autopilots must NACK this command with MAV_RESULT_TEMPORARILY_REJECTED while armed.
 	MAV_CMD_ACTUATOR_TEST MAV_CMD = 310
@@ -351,8 +361,8 @@ const (
 	// Request VTOL transition
 	MAV_CMD_DO_VTOL_TRANSITION MAV_CMD = 3000
 	// Request authorization to arm the vehicle to a external entity, the arm authorizer is responsible to request all data that is needs from the vehicle before authorize or deny the request.
-	// If approved the COMMAND_ACK message progress field should be set with period of time that this authorization is valid in seconds.
-	// If the authorization is denied COMMAND_ACK.result_param2 should be set with one of the reasons in MAV_ARM_AUTH_DENIED_REASON.
+	// If approved (MAV_RESULT_ACCEPTED), COMMAND_ACK.result_param2 is set to the time in seconds for which the authorization is valid.
+	// If denied or temporarily rejected (MAV_RESULT_DENIED, MAV_RESULT_TEMPORARILY_REJECTED), COMMAND_ACK.progress is set to a MAV_ARM_AUTH_DENIED_REASON, and COMMAND_ACK.result_param2 may contain additional information (such as the index of the waypoint that caused denial with MAV_ARM_AUTH_DENIED_REASON_INVALID_WAYPOINT).
 	MAV_CMD_ARM_AUTHORIZATION_REQUEST MAV_CMD = 3001
 	// This command sets the submode to standard guided when vehicle is in guided mode. The vehicle holds position and altitude and the user can input the desired velocities along all three axes.
 	MAV_CMD_SET_GUIDED_SUBMODE_STANDARD MAV_CMD = 4000
@@ -512,6 +522,15 @@ const (
 	MAV_CMD_CAMERA_START_MTI MAV_CMD = 2020
 	// Disable Moving Target Indicators (MTI) on streamed video.
 	MAV_CMD_CAMERA_STOP_MTI MAV_CMD = 2021
+	// Breach action for the next fence area in a geofence definition.
+	// This item applies only to the fence area immediately after it: a polygon (all of its vertices, e.g. MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION) or a circle (e.g. MAV_CMD_NAV_FENCE_CIRCLE_INCLUSION or MAV_CMD_NAV_FENCE_CIRCLE_EXCLUSION).
+	// Fence areas without a preceding MAV_CMD_NAV_SET_FENCE_ACTION use the action configured on the vehicle.
+	// The actions are tried in order: if the vehicle cannot start an action when the area is breached (for example RTL without a home position), it tries the next one.
+	// MAV_FENCE_ACTION_DEFAULT (or NaN) ends the list; any later actions must also be MAV_FENCE_ACTION_DEFAULT.
+	// The actions of a fence area are taken when that area becomes breached. If several areas become breached at the same time (for example where they overlap), which area's actions are taken is undefined.
+	// A flight stack must reject a geofence definition containing an action it does not support (MAV_MISSION_INVALID_PARAM1 to MAV_MISSION_INVALID_PARAM3), or in which this item is not immediately followed by a polygon or circle fence area (MAV_MISSION_ERROR).
+	// Flight stacks that do not support this item reject the geofence definition with MAV_MISSION_UNSUPPORTED.
+	MAV_CMD_NAV_SET_FENCE_ACTION MAV_CMD = 5006
 	// Used to manually set/unset emergency status for remote id.
 	// This is for compliance with MOC ASTM docs, specifically F358 section 7.7: "Emergency Status Indicator".
 	// The requirement can also be satisfied by automatic setting of the emergency status by flight stack, and that approach is preferred.
@@ -789,6 +808,7 @@ var value_to_label_MAV_CMD = map[MAV_CMD]string{
 	MAV_CMD_DO_SET_SYS_CMP_ID:                          "MAV_CMD_DO_SET_SYS_CMP_ID",
 	MAV_CMD_CAMERA_START_MTI:                           "MAV_CMD_CAMERA_START_MTI",
 	MAV_CMD_CAMERA_STOP_MTI:                            "MAV_CMD_CAMERA_STOP_MTI",
+	MAV_CMD_NAV_SET_FENCE_ACTION:                       "MAV_CMD_NAV_SET_FENCE_ACTION",
 	MAV_CMD_ODID_SET_EMERGENCY:                         "MAV_CMD_ODID_SET_EMERGENCY",
 	MAV_CMD_ESTIMATOR_SENSOR_ENABLE:                    "MAV_CMD_ESTIMATOR_SENSOR_ENABLE",
 	MAV_CMD_EXTERNAL_ATTITUDE_ESTIMATE:                 "MAV_CMD_EXTERNAL_ATTITUDE_ESTIMATE",
@@ -1014,6 +1034,7 @@ var label_to_value_MAV_CMD = map[string]MAV_CMD{
 	"MAV_CMD_DO_SET_SYS_CMP_ID":                          MAV_CMD_DO_SET_SYS_CMP_ID,
 	"MAV_CMD_CAMERA_START_MTI":                           MAV_CMD_CAMERA_START_MTI,
 	"MAV_CMD_CAMERA_STOP_MTI":                            MAV_CMD_CAMERA_STOP_MTI,
+	"MAV_CMD_NAV_SET_FENCE_ACTION":                       MAV_CMD_NAV_SET_FENCE_ACTION,
 	"MAV_CMD_ODID_SET_EMERGENCY":                         MAV_CMD_ODID_SET_EMERGENCY,
 	"MAV_CMD_ESTIMATOR_SENSOR_ENABLE":                    MAV_CMD_ESTIMATOR_SENSOR_ENABLE,
 	"MAV_CMD_EXTERNAL_ATTITUDE_ESTIMATE":                 MAV_CMD_EXTERNAL_ATTITUDE_ESTIMATE,

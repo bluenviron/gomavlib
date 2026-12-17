@@ -12,7 +12,7 @@ type MessageGlobalPositionIntCov struct {
 	Lat int32
 	// Longitude
 	Lon int32
-	// Altitude in meters above MSL
+	// Altitude above MSL
 	Alt int32
 	// Altitude above ground
 	RelativeAlt int32

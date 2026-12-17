@@ -2,27 +2,36 @@
 //nolint:revive,misspell,govet,lll
 package development
 
-// The location of a target measured by MAV's onboard sensors.
+// Position, velocity and orientation of a target, as measured by the vehicle's onboard sensors.
+// Sent by the onboard sensor or vision pipeline (e.g. a companion computer) to the autopilot, one message per observation.
+// Complements LANDING_TARGET, adding the relative velocity, the uncertainties and the sensor orientation (q_sensor) for fusion in the autopilot's target estimator.
+// Sensors that report only angles to the target should use LANDING_TARGET.
+// The fields x, y, z, vel, q_target, position_std and vel_std are expressed in the observation frame: the sensor frame if q_sensor is set, otherwise the frame given by frame.
+// The sender must correct for the sensor's mounting position (lever arm) on the vehicle: the receiver applies no translation, only the rotation from q_sensor or frame.
 type MessageTargetRelative struct {
-	// Timestamp (UNIX epoch time)
-	Timestamp uint64
-	// The ID of the target if multiple targets are present
+	// Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number.
+	TimeUsec uint64
+	// Target ID, unique within the sender (system and component). 0 if the sender only has one target. The receiver decides which TARGET_ABSOLUTE and TARGET_RELATIVE streams describe the same target.
 	Id uint8
-	// Coordinate frame used for following fields.
-	Frame TARGET_OBS_FRAME `mavenum:"uint8"`
-	// X Position of the target in TARGET_OBS_FRAME
+	// Observation frame, used when q_sensor is [0, 0, 0, 0]. Valid options are: MAV_FRAME_LOCAL_NED = 1, MAV_FRAME_LOCAL_OFFSET_NED = 7, MAV_FRAME_BODY_FRD = 12. If q_sensor is set, the observation frame is the sensor frame and this field is ignored: send 0 (meaning "not used" in this context).
+	Frame MAV_FRAME `mavenum:"uint8"`
+	// X Position of the target in the observation frame
 	X float32
-	// Y Position of the target in TARGET_OBS_FRAME
+	// Y Position of the target in the observation frame
 	Y float32
-	// Z Position of the target in TARGET_OBS_FRAME
+	// Z Position of the target in the observation frame
 	Z float32
-	// Standard deviation of the target's position in TARGET_OBS_FRAME
-	PosStd [3]float32
-	// Standard deviation of the target's orientation in TARGET_OBS_FRAME
+	// Standard deviation of the target's position (x, y, z) in the observation frame. NaN if unknown.
+	PositionStd [3]float32
+	// Target's velocity minus the vehicle's velocity, both relative to the earth, rotated into the observation frame. When that frame rotates (MAV_FRAME_BODY_FRD or the sensor frame), this is not the rate of change of x, y, z. Relative also when frame is MAV_FRAME_LOCAL_NED. NaN for unknown components.
+	Vel [3]float32
+	// Standard deviation of the target's relative velocity (vel) in the observation frame. NaN if unknown.
+	VelStd [3]float32
+	// Standard deviation of the yaw of q_target after rotation to NED (the target's heading). NaN if unknown.
 	YawStd float32
-	// Quaternion of the target's orientation from the target's frame to the TARGET_OBS_FRAME (w, x, y, z order, zero-rotation is 1, 0, 0, 0)
+	// Target's orientation as a quaternion rotating from the target's body frame (FRD) to the observation frame (w, x, y, z order, zero-rotation is 1, 0, 0, 0). Set to [0, 0, 0, 0] if unknown.
 	QTarget [4]float32
-	// Quaternion of the sensor's orientation from TARGET_OBS_FRAME to vehicle-carried NED. (Ignored if set to (0,0,0,0)) (w, x, y, z order, zero-rotation is 1, 0, 0, 0)
+	// Sensor's orientation as a quaternion rotating from the sensor frame to MAV_FRAME_LOCAL_OFFSET_NED (w, x, y, z order, zero-rotation is 1, 0, 0, 0). Set to [0, 0, 0, 0] if not used (frame then applies).
 	QSensor [4]float32
 	// Type of target
 	Type LANDING_TARGET_TYPE `mavenum:"uint8"`

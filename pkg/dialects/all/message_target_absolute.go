@@ -6,5 +6,8 @@ import (
 	"github.com/bluenviron/gomavlib/v4/pkg/dialects/development"
 )
 
-// Current motion information from sensors on a target
+// Position and motion of a target as determined from sensors on the target.
+// Sent by the target, or a system acting for it, to vehicles that track, follow or land on it.
+// Complements FOLLOW_TARGET, adding a target id and velocity and acceleration uncertainty for fusion in the receiver's target estimator.
+// Fields that are not measured are set to their invalid value.
 type MessageTargetAbsolute = development.MessageTargetAbsolute

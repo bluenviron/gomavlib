@@ -2,33 +2,36 @@
 //nolint:revive,misspell,govet,lll
 package development
 
-// Current motion information from sensors on a target
+// Position and motion of a target as determined from sensors on the target.
+// Sent by the target, or a system acting for it, to vehicles that track, follow or land on it.
+// Complements FOLLOW_TARGET, adding a target id and velocity and acceleration uncertainty for fusion in the receiver's target estimator.
+// Fields that are not measured are set to their invalid value.
 type MessageTargetAbsolute struct {
-	// Timestamp (UNIX epoch time).
-	Timestamp uint64
-	// The ID of the target if multiple targets are present
+	// Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number.
+	TimeUsec uint64
+	// Target ID, unique within the sender (system and component). 0 if the sender only has one target. The receiver decides which TARGET_ABSOLUTE and TARGET_RELATIVE streams describe the same target.
 	Id uint8
-	// Bitmap to indicate the sensor's reporting capabilities
-	SensorCapabilities TARGET_ABSOLUTE_SENSOR_CAPABILITY_FLAGS `mavenum:"uint8"`
-	// Target's latitude (WGS84)
+	// Frame of alt. Valid options are: MAV_FRAME_GLOBAL = 0 (AMSL), MAV_FRAME_GLOBAL_RELATIVE_ALT = 3 (relative to the home position; the sender and receiver must share a home position), MAV_FRAME_GLOBAL_TERRAIN_ALT = 10 (relative to the terrain under the target).
+	Frame MAV_FRAME `mavenum:"uint8"`
+	// Target's latitude (WGS84). INT32_MAX if unknown.
 	Lat int32
-	// Target's longitude (WGS84)
+	// Target's longitude (WGS84). INT32_MAX if unknown.
 	Lon int32
-	// Target's altitude (AMSL)
+	// Target's altitude (AMSL, relative to home or relative to terrain, depending on frame). NaN if unknown.
 	Alt float32
-	// Target's velocity in its body frame
+	// Target's velocity in MAV_FRAME_LOCAL_NED. NaN for unknown components.
 	Vel [3]float32
-	// Linear target's acceleration in its body frame
+	// Target's linear acceleration in MAV_FRAME_LOCAL_NED. NaN for unknown components.
 	Acc [3]float32
-	// Quaternion of the target's orientation from its body frame to the vehicle's NED frame.
+	// Target's orientation as a quaternion rotating from the target's body frame (FRD) to MAV_FRAME_LOCAL_NED (w, x, y, z order, zero-rotation is 1, 0, 0, 0). Set to [0, 0, 0, 0] if unknown.
 	QTarget [4]float32
-	// Target's roll, pitch and yaw rates
+	// Target's angular rates (roll, pitch, yaw) in the target's body frame (FRD). NaN for unknown components.
 	Rates [3]float32
-	// Standard deviation of horizontal (eph) and vertical (epv) position errors
+	// Standard deviation of horizontal (eph) and vertical (epv) position errors. NaN if unknown.
 	PositionStd [2]float32
-	// Standard deviation of the target's velocity in its body frame
+	// Standard deviation of the target's velocity, in the same frame as vel. NaN if unknown.
 	VelStd [3]float32
-	// Standard deviation of the target's acceleration in its body frame
+	// Standard deviation of the target's acceleration, in the same frame as acc. NaN if unknown.
 	AccStd [3]float32
 }
 

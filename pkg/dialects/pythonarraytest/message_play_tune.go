@@ -6,5 +6,5 @@ import (
 	"github.com/bluenviron/gomavlib/v4/pkg/dialects/common"
 )
 
-// Control vehicle tone generation (buzzer).
+// Control vehicle tone generation (buzzer). The tune format is MAVLink QBasic 1.1 PLAY: https://mavlink.io/en/services/tune.html#mavlink_qbasic_play.
 type MessagePlayTune = common.MessagePlayTune

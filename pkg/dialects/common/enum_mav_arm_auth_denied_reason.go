@@ -7,7 +7,7 @@ import (
 	"strconv"
 )
 
-// Reasons for denying an authorization request made with MAV_CMD_ARM_AUTHORIZATION_REQUEST. If the COMMAND_ACK result is MAV_RESULT_DENIED, this is used to set the reason in the result_param2 field.
+// Reasons for denying an authorization request made with MAV_CMD_ARM_AUTHORIZATION_REQUEST. If the COMMAND_ACK result is MAV_RESULT_DENIED or MAV_RESULT_TEMPORARILY_REJECTED, the reason is set in the COMMAND_ACK.progress field.
 type MAV_ARM_AUTH_DENIED_REASON uint64
 
 const (

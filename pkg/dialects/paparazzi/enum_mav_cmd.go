@@ -216,7 +216,17 @@ const (
 	// If the specified mode is not supported, the vehicle should ACK with MAV_RESULT_FAILED.
 	// See https://mavlink.io/en/services/standard_modes.html
 	MAV_CMD_DO_SET_STANDARD_MODE MAV_CMD = common.MAV_CMD_DO_SET_STANDARD_MODE
-	// start running a mission
+	// Start running a mission plan.
+	// The autopilot should switch to its mission mode and run the mission.
+	// By default the mission resumes from the current mission item (as reported in MISSION_CURRENT).
+	// An autopilot may instead restart from the first item if the mission has already completed, or if it is configured to always restart.
+	// Jump counters (MAV_CMD_DO_JUMP) are reset when the mission restarts from the first item, but not when it resumes.
+	// This command must not arm the vehicle (arming is to be done using MAV_CMD_COMPONENT_ARM_DISARM).
+	// If the vehicle is disarmed, the autopilot may switch to mission mode so that the mission runs once it is armed, or it may NACK with MAV_RESULT_TEMPORARILY_REJECTED.
+	// If the mission is already running, the command should be ACKed and have no effect (use MAV_CMD_DO_SET_MISSION_CURRENT to change the current item).
+	// The command must be NACKed with an appropriate result if it cannot be executed as specified, and no changes (such as switching mode or setting the current mission item) may be made.
+	// It should be NACKed with MAV_RESULT_FAILED if no mission is present, or MAV_RESULT_DENIED if a param has a non-zero value that the autopilot does not support or that is not valid for the current mission.
+	// The default value of both params is 0 (do the default behaviour). Support for any other value is optional.
 	MAV_CMD_MISSION_START MAV_CMD = common.MAV_CMD_MISSION_START
 	// Actuator testing command. This is similar to MAV_CMD_DO_MOTOR_TEST but operates on the level of output functions, i.e. it is possible to test Motor1 independent from which output it is configured on. Autopilots must NACK this command with MAV_RESULT_TEMPORARILY_REJECTED while armed.
 	MAV_CMD_ACTUATOR_TEST MAV_CMD = common.MAV_CMD_ACTUATOR_TEST
@@ -350,8 +360,8 @@ const (
 	// Request VTOL transition
 	MAV_CMD_DO_VTOL_TRANSITION MAV_CMD = common.MAV_CMD_DO_VTOL_TRANSITION
 	// Request authorization to arm the vehicle to a external entity, the arm authorizer is responsible to request all data that is needs from the vehicle before authorize or deny the request.
-	// If approved the COMMAND_ACK message progress field should be set with period of time that this authorization is valid in seconds.
-	// If the authorization is denied COMMAND_ACK.result_param2 should be set with one of the reasons in MAV_ARM_AUTH_DENIED_REASON.
+	// If approved (MAV_RESULT_ACCEPTED), COMMAND_ACK.result_param2 is set to the time in seconds for which the authorization is valid.
+	// If denied or temporarily rejected (MAV_RESULT_DENIED, MAV_RESULT_TEMPORARILY_REJECTED), COMMAND_ACK.progress is set to a MAV_ARM_AUTH_DENIED_REASON, and COMMAND_ACK.result_param2 may contain additional information (such as the index of the waypoint that caused denial with MAV_ARM_AUTH_DENIED_REASON_INVALID_WAYPOINT).
 	MAV_CMD_ARM_AUTHORIZATION_REQUEST MAV_CMD = common.MAV_CMD_ARM_AUTHORIZATION_REQUEST
 	// This command sets the submode to standard guided when vehicle is in guided mode. The vehicle holds position and altitude and the user can input the desired velocities along all three axes.
 	MAV_CMD_SET_GUIDED_SUBMODE_STANDARD MAV_CMD = common.MAV_CMD_SET_GUIDED_SUBMODE_STANDARD

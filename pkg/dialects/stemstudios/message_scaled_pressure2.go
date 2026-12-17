@@ -6,5 +6,5 @@ import (
 	"github.com/bluenviron/gomavlib/v4/pkg/dialects/common"
 )
 
-// Barometer readings for 2nd barometer
+// Pressure readings for a second setup, consisting of one absolute and one differential pressure sensor. Pressure values are 0 if not supplied.
 type MessageScaledPressure2 = common.MessageScaledPressure2

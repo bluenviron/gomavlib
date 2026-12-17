@@ -1,6 +1,7 @@
 package tlog
 
 import (
+	"encoding/binary"
 	"io"
 
 	"github.com/bluenviron/gomavlib/v4/pkg/dialect"
@@ -41,16 +42,8 @@ func (w *Writer) Initialize() error {
 // Write writes a telemetry log entry.
 func (w *Writer) Write(entry *Entry) error {
 	epoch := entry.Time.UnixMicro()
-	buf := []byte{
-		byte(epoch >> 56),
-		byte(epoch >> 48),
-		byte(epoch >> 40),
-		byte(epoch >> 32),
-		byte(epoch >> 24),
-		byte(epoch >> 16),
-		byte(epoch >> 8),
-		byte(epoch),
-	}
+	buf := make([]byte, 8)
+	binary.BigEndian.PutUint64(buf, uint64(epoch))
 	_, err := w.ByteWriter.Write(buf)
 	if err != nil {
 		return err

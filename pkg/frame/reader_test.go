@@ -241,12 +241,12 @@ var casesReadWrite = []struct {
 			SystemID:            0x01,
 			ComponentID:         0x02,
 			Message: &message.MessageRaw{
-				ID:      0x0607,
+				ID:      0xab0607,
 				Payload: []byte("\x10\x10\x10\x10\x10"),
 			},
-			Checksum: 0x0349,
+			Checksum: 0x9055,
 		},
-		[]byte("\xFD\x05\x00\x00\x8F\x01\x02\x07\x06\x00\x10\x10\x10\x10\x10\x49\x03"),
+		[]byte("\xFD\x05\x00\x00\x8F\x01\x02\x07\x06\xAB\x10\x10\x10\x10\x10\x55\x90"),
 	},
 	{
 		"v2 frame with decoded message",
@@ -286,13 +286,13 @@ var casesReadWrite = []struct {
 			},
 			Checksum:           0xd1d9,
 			SignatureLinkID:    1,
-			SignatureTimestamp: 2,
-			Signature:          &V2Signature{0x0e, 0x47, 0x04, 0x0c, 0xef, 0x9b},
+			SignatureTimestamp: 0x123456789abc,
+			Signature:          &V2Signature{0xc7, 0x39, 0xca, 0xdf, 0xf3, 0xd8},
 		},
 		[]byte("\xFD\x09\x01\x00\x00\x00\x00\x00" +
 			"\x00\x00\x04\x00\x00\x00\x01\x02" +
-			"\x03\x05\x03\xd9\xd1\x01\x02\x00" +
-			"\x00\x00\x00\x00\x0e\x47\x04\x0c\xef\x9b"),
+			"\x03\x05\x03\xd9\xd1\x01\xbc\x9a" +
+			"\x78\x56\x34\x12\xc7\x39\xca\xdf\xf3\xd8"),
 	},
 	{
 		"v2 frame with decoded message, signed",

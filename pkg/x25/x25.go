@@ -1,6 +1,8 @@
 // Package x25 implements the X25 hash.
 package x25
 
+import "encoding/binary"
+
 // X25 is the hash used to compute Frame checksums.
 type X25 struct {
 	crc uint16
@@ -48,5 +50,7 @@ func (x *X25) Sum16() uint16 {
 
 // Sum appends the current hash to b and returns the resulting slice.
 func (x *X25) Sum(b []byte) []byte {
-	return append(b, byte(x.crc), byte(x.crc>>8))
+	var buf [2]byte
+	binary.LittleEndian.PutUint16(buf[:], x.crc)
+	return append(b, buf[:]...)
 }

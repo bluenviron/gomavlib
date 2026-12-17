@@ -58,6 +58,21 @@ var casesReadWriter = []struct {
 			0x03, 0x04, 0xae, 0x1e,
 		},
 	},
+	{
+		"negative timestamp",
+		[]tlog.Entry{
+			{
+				Time: time.Unix(-1, 0).UTC(),
+				Frame: &frame.V1Frame{
+					Message: &message.MessageRaw{ID: 54},
+				},
+			},
+		},
+		[]byte{
+			0xff, 0xff, 0xff, 0xff, 0xff, 0xf0, 0xbd, 0xc0,
+			0xfe, 0x00, 0x00, 0x00, 0x00, 0x36, 0x00, 0x00,
+		},
+	},
 }
 
 func TestReader(t *testing.T) {

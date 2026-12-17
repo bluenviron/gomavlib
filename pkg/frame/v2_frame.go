@@ -19,28 +19,23 @@ const (
 	V2FlagSigned = 0x01
 )
 
-func uint24Decode(in []byte) uint32 {
+func littleEndianUint24(in []byte) uint32 {
 	return uint32(in[2])<<16 | uint32(in[1])<<8 | uint32(in[0])
 }
 
-func uint24Encode(buf []byte, in uint32) {
+func littleEndianPutUint24(buf []byte, in uint32) {
 	buf[0] = byte(in)
 	buf[1] = byte(in >> 8)
 	buf[2] = byte(in >> 16)
 }
 
-func uint48Decode(in []byte) uint64 {
-	return uint64(in[5])<<40 | uint64(in[4])<<32 | uint64(in[3])<<24 |
-		uint64(in[2])<<16 | uint64(in[1])<<8 | uint64(in[0])
+func littleEndianUint48(in []byte) uint64 {
+	return uint64(binary.LittleEndian.Uint16(in[4:]))<<32 | uint64(binary.LittleEndian.Uint32(in))
 }
 
-func uint48Encode(buf []byte, in uint64) {
-	buf[0] = byte(in)
-	buf[1] = byte(in >> 8)
-	buf[2] = byte(in >> 16)
-	buf[3] = byte(in >> 24)
-	buf[4] = byte(in >> 32)
-	buf[5] = byte(in >> 40)
+func littleEndianPutUint48(buf []byte, in uint64) {
+	binary.LittleEndian.PutUint32(buf, uint32(in))
+	binary.LittleEndian.PutUint16(buf[4:], uint16(in>>32))
 }
 
 // V2Key is a key able to sign and validate V2 frames.
@@ -112,7 +107,7 @@ func (f V2Frame) GenerateChecksum(crcExtra byte) uint16 {
 	h.Write([]byte{f.SequenceNumber})
 	h.Write([]byte{f.SystemID})
 	h.Write([]byte{f.ComponentID})
-	uint24Encode(buf, msg.ID)
+	littleEndianPutUint24(buf, msg.ID)
 	h.Write(buf)
 	h.Write(msg.Payload)
 
@@ -138,13 +133,13 @@ func (f V2Frame) GenerateSignature(key *V2Key) *V2Signature {
 	h.Write([]byte{f.SequenceNumber})
 	h.Write([]byte{f.SystemID})
 	h.Write([]byte{f.ComponentID})
-	uint24Encode(buf, msg.GetID())
+	littleEndianPutUint24(buf, msg.GetID())
 	h.Write(buf[:3])
 	h.Write(msg.Payload)
 	binary.LittleEndian.PutUint16(buf, f.Checksum)
 	h.Write(buf[:2])
 	h.Write([]byte{f.SignatureLinkID})
-	uint48Encode(buf, f.SignatureTimestamp)
+	littleEndianPutUint48(buf, f.SignatureTimestamp)
 	h.Write(buf)
 
 	sig := new(V2Signature)
@@ -165,7 +160,7 @@ func (f *V2Frame) unmarshal(br *bufio.Reader) error {
 	f.SequenceNumber = buf[3]
 	f.SystemID = buf[4]
 	f.ComponentID = buf[5]
-	msgID := uint24Decode(buf[6:])
+	msgID := littleEndianUint24(buf[6:])
 
 	// discard frame if incompatibility flag is not understood, as in recommendations
 	if f.IncompatibilityFlag != 0 && f.IncompatibilityFlag != V2FlagSigned {
@@ -201,7 +196,7 @@ func (f *V2Frame) unmarshal(br *bufio.Reader) error {
 		}
 
 		f.SignatureLinkID = buf[0]
-		f.SignatureTimestamp = uint48Decode(buf[1:])
+		f.SignatureTimestamp = littleEndianUint48(buf[1:])
 		f.Signature = new(V2Signature)
 		copy(f.Signature[:], buf[7:])
 	}
@@ -220,7 +215,7 @@ func (f V2Frame) marshalTo(buf []byte, msgEncoded []byte) (int, error) {
 	buf[4] = f.SequenceNumber
 	buf[5] = f.SystemID
 	buf[6] = f.ComponentID
-	uint24Encode(buf[7:], f.Message.GetID())
+	littleEndianPutUint24(buf[7:], f.Message.GetID())
 	n := 10
 
 	// message
@@ -236,7 +231,7 @@ func (f V2Frame) marshalTo(buf []byte, msgEncoded []byte) (int, error) {
 	if f.IsSigned() {
 		buf[n] = f.SignatureLinkID
 		n++
-		uint48Encode(buf[n:], f.SignatureTimestamp)
+		littleEndianPutUint48(buf[n:], f.SignatureTimestamp)
 		n += 6
 		n += copy(buf[n:], f.Signature[:])
 	}

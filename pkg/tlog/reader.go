@@ -3,6 +3,7 @@ package tlog
 
 import (
 	"bufio"
+	"encoding/binary"
 	"io"
 	"time"
 
@@ -60,14 +61,7 @@ func (r *Reader) Read() (*Entry, error) {
 		return nil, err
 	}
 
-	epoch := int64(buf[0])<<56 |
-		int64(buf[1])<<48 |
-		int64(buf[2])<<40 |
-		int64(buf[3])<<32 |
-		int64(buf[4])<<24 |
-		int64(buf[5])<<16 |
-		int64(buf[6])<<8 |
-		int64(buf[7])
+	epoch := int64(binary.BigEndian.Uint64(buf))
 	t := time.Unix(epoch/1000000, (epoch%1000000)*1000).UTC()
 
 	fr, err := r.frameReader.Read()

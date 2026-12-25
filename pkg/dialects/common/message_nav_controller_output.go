@@ -8,18 +8,32 @@ type MessageNavControllerOutput struct {
 	NavRoll float32
 	// Current desired pitch
 	NavPitch float32
-	// Current desired heading
+	// Desired heading or course: senders differ in which, and in range (-180..180 or 0..360). Kept for receivers that predate nav_heading and nav_course. If NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID or NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID is set, receivers should ignore this field and use nav_heading and/or nav_course, as their flags indicate.
 	NavBearing int16
 	// Bearing to current waypoint/target
 	TargetBearing int16
 	// Distance to active waypoint
 	WpDist uint16
-	// Current altitude error
+	// Current altitude error: altitude setpoint minus current altitude (positive when the vehicle is below its altitude setpoint).
 	AltError float32
-	// Current airspeed error
+	// Current airspeed error: senders differ in units (m/s or cm/s), sign and speed type. Kept for receivers that predate speed_error. If NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID is set, receivers should ignore this field and use speed_error.
 	AspdError float32
 	// Current crosstrack error on x-y plane
 	XtrackError float32
+	// Flags indicating which fields contain valid data and are being controlled in the indicated way.
+	SetpointFlags NAV_CONTROLLER_SETPOINT_FLAGS `mavenum:"uint8" mavext:"true"`
+	// Type of speed in nav_speed.
+	SpeedType NAV_CONTROLLER_SPEED_TYPE `mavenum:"uint8" mavext:"true"`
+	// Current desired heading (direction the vehicle is pointing) in compass units (0=true north). Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+	NavHeading uint16 `mavext:"true"`
+	// Current altitude setpoint, i.e. the value alt_error is measured against (nav_alt = current altitude + alt_error). This is MSL, or altitude above terrain if NAV_CONTROLLER_SETPOINT_FLAGS_ALTITUDE_ABOVE_TERRAIN is set. This is an intermediate setpoint that may be rate-limited or ramped, not the final target altitude of the waypoint or command. Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+	NavAlt float32 `mavext:"true"`
+	// Current speed setpoint, of the type given in speed_type. This is an intermediate setpoint that may be rate-limited or ramped, not the final commanded or cruise speed. Negative values indicate reversing. Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+	NavSpeed float32 `mavext:"true"`
+	// Current desired course over ground (direction of travel) in compass units (0=true north). Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID in setpoint_flags if this contains valid data (if not, set field to 0).
+	NavCourse uint16 `mavext:"true"`
+	// Current speed error: the speed setpoint (nav_speed) minus the current speed, of the type given in speed_type (nav_speed and the current speed are negative when reversing; positive when more forward speed is desired). Valid when NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID is set (if not, set field to 0); NaN if the current speed is unknown.
+	SpeedError float32 `mavext:"true"`
 }
 
 // GetID implements the message.Message interface.
